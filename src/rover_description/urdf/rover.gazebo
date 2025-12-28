@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <gazebo reference="chassis"><material>Gazebo/Orange</material></gazebo>
+    <gazebo reference="steering1"><material>Gazebo/Grey</material></gazebo>
+    <gazebo reference="steering2"><material>Gazebo/Grey</material></gazebo>
+    <gazebo reference="steering3"><material>Gazebo/Grey</material></gazebo>
+    <gazebo reference="steering4"><material>Gazebo/Grey</material></gazebo>
+
+    <xacro:macro name="wheel_physics" params="reference">
+        <gazebo reference="${reference}">
+            <material>Gazebo/DarkGrey</material>
+            <mu1 value="2.0"/>
+            <mu2 value="2.0"/>
+            <kp value="1000000.0" />
+            <kd value="1.0" />
+        </gazebo>
+    </xacro:macro>
+
+    <xacro:wheel_physics reference="wheel1"/>
+    <xacro:wheel_physics reference="wheel2"/>
+    <xacro:wheel_physics reference="wheel3"/>
+    <xacro:wheel_physics reference="wheel4"/>
+
+    <gazebo reference="camera_link">
+        <sensor name="camera" type="camera">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>30</update_rate>
+            <topic>camera/image_raw</topic>
+            <gz_frame_id>camera_link</gz_frame_id>
+        </sensor>
+    </gazebo>
+
+    <gazebo reference="imu_link">
+        <sensor name="imu_sensor" type="imu">
+            <always_on>1</always_on>
+            <update_rate>100</update_rate>
+            <visualize>true</visualize>
+            <topic>imu</topic>
+        </sensor>
+    </gazebo>
+
+    <gazebo>
+        <plugin filename="gz_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+            <parameters>$(find rover_description)/config/controllers.yaml</parameters>
+        </plugin>
+        
+        <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+            <render_engine>ogre2</render_engine>
+        </plugin>
+        
+        <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    </gazebo>
+
+</robot>
